@@ -1,7 +1,8 @@
 // openclaw-with-claudecode example configuration
-// 
-// This config makes Claude Code CLI the default agent engine,
-// using your Claude Max subscription instead of API keys.
+//
+// This config uses ttadk + Claude Code CLI as the default engine,
+// leveraging ByteDance internal SSO auth and LLM proxy (GLM models).
+// No Anthropic subscription or API key needed.
 //
 // Place this at ~/.openclaw/config.json5
 
@@ -10,80 +11,44 @@
     defaults: {
       // Use CLI runner as the default engine (instead of API)
       runner: "cli",
-      // Which CLI backend to use (default: "claude-cli")
-      runnerBackend: "claude-cli",
+      // Use ttadk-claude backend (auto-injects SSO auth + internal proxy)
+      runnerBackend: "ttadk-claude",
 
-      // Model passed to the claude CLI (opus, sonnet, haiku)
-      model: "claude-cli/opus",
+      // Model: glm-4-7 is available to all users
+      model: "ttadk-claude/glm-4-7",
 
       // Working directory for agent runs
       workspace: "~/projects",
-
-      // CLI backend configuration
-      cliBackends: {
-        "claude-cli": {
-          // Path to the claude CLI binary
-          command: "claude",
-          // Base args: JSON output mode with auto-accept permissions
-          args: ["-p", "--output-format", "json", "--dangerously-skip-permissions"],
-          // Resume args for continuing existing sessions
-          resumeArgs: [
-            "-p", "--output-format", "json", "--dangerously-skip-permissions",
-            "--resume", "{sessionId}",
-          ],
-          output: "json",
-          input: "arg",
-          modelArg: "--model",
-          sessionArg: "--session-id",
-          sessionMode: "always",
-          systemPromptArg: "--append-system-prompt",
-          systemPromptMode: "append",
-          systemPromptWhen: "first",
-          // Remove API key env vars so the CLI uses subscription auth
-          clearEnv: ["ANTHROPIC_API_KEY"],
-          serialize: true,
-        },
-      },
 
       // Sub-agent configuration
       subagents: {
         maxConcurrent: 2,
         maxSpawnDepth: 2,
         maxChildrenPerAgent: 5,
-        // Sub-agents also use claude CLI
-        model: "claude-cli/sonnet",
+        model: "ttadk-claude/glm-4-7",
       },
     },
 
-    // Define multiple agents with different runner modes
+    // Agent definitions
     list: [
       {
         id: "main",
         default: true,
-        // Uses default runner (cli)
-        model: "claude-cli/opus",
+        // Uses default runner (ttadk-claude)
+        model: "ttadk-claude/glm-4-7",
       },
       {
         id: "fast",
-        // Per-agent override: also use CLI but with a faster model
         runner: "cli",
-        model: "claude-cli/sonnet",
+        model: "ttadk-claude/glm-4-7",
       },
-      {
-        id: "api-agent",
-        // Per-agent override: use API mode for this specific agent
-        // (requires ANTHROPIC_API_KEY in env)
-        runner: "api",
-        model: "anthropic/claude-sonnet-4-6-20250514",
-      },
+      // If you have Pilot access, you can also use Claude models:
+      // {
+      //   id: "claude-agent",
+      //   runner: "cli",
+      //   runnerBackend: "ttadk-claude",
+      //   model: "ttadk-claude/opus",
+      // },
     ],
   },
-
-  // Channel bindings remain the same
-  bindings: [
-    // {
-    //   agentId: "main",
-    //   match: { channel: "telegram" },
-    // },
-  ],
 }

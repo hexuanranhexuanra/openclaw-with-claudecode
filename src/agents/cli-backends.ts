@@ -64,6 +64,47 @@ const DEFAULT_CLAUDE_BACKEND: CliBackendConfig = {
   serialize: true,
 };
 
+/**
+ * TTADK-Claude backend: uses ttadk to launch claude CLI with internal SSO auth,
+ * routing to the ByteDance internal LLM proxy (GLM / internal models).
+ * No Anthropic subscription or API key needed.
+ */
+const DEFAULT_TTADK_CLAUDE_BACKEND: CliBackendConfig = {
+  command: "ttadk",
+  args: [
+    "code", "--tool", "claude",
+    "-a", "-p --output-format json --dangerously-skip-permissions",
+  ],
+  resumeArgs: [
+    "code", "--tool", "claude",
+    "-a", "-p --output-format json --dangerously-skip-permissions --resume {sessionId}",
+  ],
+  output: "json",
+  input: "arg",
+  modelArg: "--model",
+  modelAliases: {
+    "glm-5": "glm-5",
+    "glm-4-7": "glm-4-7",
+    "glm-4.7": "glm-4-7",
+    "glm5": "glm-5",
+    sonnet: "claude-sonnet-4-5",
+    opus: "claude-opus-4-5",
+  },
+  sessionArg: "--session-id",
+  sessionMode: "always",
+  sessionIdFields: ["session_id", "sessionId", "conversation_id", "conversationId"],
+  systemPromptArg: "--append-system-prompt",
+  systemPromptMode: "append",
+  systemPromptWhen: "first",
+  reliability: {
+    watchdog: {
+      fresh: { ...CLI_FRESH_WATCHDOG_DEFAULTS },
+      resume: { ...CLI_RESUME_WATCHDOG_DEFAULTS },
+    },
+  },
+  serialize: true,
+};
+
 const DEFAULT_CODEX_BACKEND: CliBackendConfig = {
   command: "codex",
   args: ["exec", "--json", "--color", "never", "--sandbox", "read-only", "--skip-git-repo-check"],
@@ -151,6 +192,7 @@ export function resolveCliBackendIds(cfg?: OpenClawConfig): Set<string> {
   const ids = new Set<string>([
     normalizeBackendKey("claude-cli"),
     normalizeBackendKey("codex-cli"),
+    normalizeBackendKey("ttadk-claude"),
   ]);
   const configured = cfg?.agents?.defaults?.cliBackends ?? {};
   for (const key of Object.keys(configured)) {
@@ -177,6 +219,14 @@ export function resolveCliBackendConfig(
   }
   if (normalized === "codex-cli") {
     const merged = mergeBackendConfig(DEFAULT_CODEX_BACKEND, override);
+    const command = merged.command?.trim();
+    if (!command) {
+      return null;
+    }
+    return { id: normalized, config: { ...merged, command } };
+  }
+  if (normalized === "ttadk-claude") {
+    const merged = mergeBackendConfig(DEFAULT_TTADK_CLAUDE_BACKEND, override);
     const command = merged.command?.trim();
     if (!command) {
       return null;

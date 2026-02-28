@@ -3,7 +3,7 @@ import type { AgentRunnerMode } from "../config/types.agent-defaults.js";
 import { resolveAgentConfig } from "./agent-scope.js";
 
 const DEFAULT_RUNNER_MODE: AgentRunnerMode = "cli";
-const DEFAULT_CLI_BACKEND = "claude-cli";
+const DEFAULT_CLI_BACKEND = "ttadk-claude";
 
 export type ResolvedRunnerMode = {
   mode: AgentRunnerMode;
