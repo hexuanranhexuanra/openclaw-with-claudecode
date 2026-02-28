@@ -117,7 +117,26 @@ export type CliBackendConfig = {
   };
 };
 
+/**
+ * Default runner selection: "api" uses the pi-coding-agent SDK with LLM API keys,
+ * "cli" delegates to a CLI backend (e.g. claude code CLI with subscription billing).
+ * Per-agent `runner` in AgentConfig takes precedence over this default.
+ */
+export type AgentRunnerMode = "api" | "cli";
+
 export type AgentDefaultsConfig = {
+  /**
+   * Default runner mode for all agents.
+   * - "api": use pi-coding-agent SDK (LLM API keys, full tool support, streaming)
+   * - "cli": use a CLI backend (e.g. claude code CLI with Max subscription)
+   * Default: "api" for backward compatibility.
+   */
+  runner?: AgentRunnerMode;
+  /**
+   * When runner is "cli", which CLI backend id to use (default: "claude-cli").
+   * Must match a key in cliBackends or a built-in id (claude-cli, codex-cli).
+   */
+  runnerBackend?: string;
   /** Primary model and fallbacks (provider/model). Accepts string or {primary,fallbacks}. */
   model?: AgentModelConfig;
   /** Optional image-capable model and fallbacks (provider/model). Accepts string or {primary,fallbacks}. */

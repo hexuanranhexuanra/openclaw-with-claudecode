@@ -1,5 +1,5 @@
 import type { ChatType } from "../channels/chat-type.js";
-import type { AgentDefaultsConfig } from "./types.agent-defaults.js";
+import type { AgentDefaultsConfig, AgentRunnerMode } from "./types.agent-defaults.js";
 import type { AgentModelConfig, AgentSandboxConfig } from "./types.agents-shared.js";
 import type { HumanDelayConfig, IdentityConfig } from "./types.base.js";
 import type { GroupChatConfig } from "./types.messages.js";
@@ -9,6 +9,10 @@ export type AgentConfig = {
   id: string;
   default?: boolean;
   name?: string;
+  /** Per-agent runner override ("api" | "cli"). Falls back to agents.defaults.runner. */
+  runner?: AgentRunnerMode;
+  /** Per-agent CLI backend id override (requires runner: "cli"). */
+  runnerBackend?: string;
   workspace?: string;
   agentDir?: string;
   model?: AgentModelConfig;

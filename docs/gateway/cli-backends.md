@@ -7,10 +7,45 @@ read_when:
 title: "CLI Backends"
 ---
 
-# CLI backends (fallback runtime)
+# CLI backends (primary or fallback runtime)
 
-OpenClaw can run **local AI CLIs** as a **text-only fallback** when API providers are down,
-rate-limited, or temporarily misbehaving. This is intentionally conservative:
+OpenClaw can run **local AI CLIs** as the **primary agent engine** or as a
+**text-only fallback** when API providers are down, rate-limited, or temporarily
+misbehaving.
+
+## Primary runner mode (openclaw-with-claudecode)
+
+In this fork, CLI backends can be configured as the **default runner**, using your
+Claude Max subscription instead of API keys:
+
+```json5
+{
+  agents: {
+    defaults: {
+      runner: "cli",
+      runnerBackend: "claude-cli",
+      model: "claude-cli/opus",
+    },
+  },
+}
+```
+
+Per-agent overrides let you mix CLI and API runners:
+
+```json5
+{
+  agents: {
+    list: [
+      { id: "main", runner: "cli", model: "claude-cli/opus" },
+      { id: "api-fast", runner: "api", model: "anthropic/claude-sonnet-4-6-20250514" },
+    ],
+  },
+}
+```
+
+## Fallback mode (original behavior)
+
+As a fallback, CLI backends are intentionally conservative:
 
 - **Tools are disabled** (no tool calls).
 - **Text in → text out** (reliable).

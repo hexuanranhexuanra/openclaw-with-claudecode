@@ -12,6 +12,7 @@ import {
   sanitizeUserFacingText,
 } from "../../agents/pi-embedded-helpers.js";
 import { runEmbeddedPiAgent } from "../../agents/pi-embedded.js";
+import { shouldUseCliRunner, resolveRunnerMode } from "../../agents/runner-mode.js";
 import {
   resolveGroupSessionKey,
   resolveSessionTranscriptPath,
@@ -180,7 +181,19 @@ export async function runAgentTurnWithFallback(params: {
             thinkLevel: params.followupRun.run.thinkLevel,
           });
 
-          if (isCliProvider(provider, params.followupRun.run.config)) {
+          // Route to CLI runner when: (1) runner mode is "cli", OR (2) provider is an explicit CLI provider.
+          const runnerResolved = resolveRunnerMode({
+            cfg: params.followupRun.run.config,
+            agentId: params.followupRun.run.agentId,
+          });
+          const useCliPath =
+            runnerResolved.mode === "cli" ||
+            isCliProvider(provider, params.followupRun.run.config);
+          const effectiveCliProvider = isCliProvider(provider, params.followupRun.run.config)
+            ? provider
+            : runnerResolved.backendId;
+
+          if (useCliPath) {
             const startedAt = Date.now();
             notifyAgentRunStart();
             emitAgentEvent({
@@ -191,7 +204,7 @@ export async function runAgentTurnWithFallback(params: {
                 startedAt,
               },
             });
-            const cliSessionId = getCliSessionId(params.getActiveSessionEntry(), provider);
+            const cliSessionId = getCliSessionId(params.getActiveSessionEntry(), effectiveCliProvider);
             return (async () => {
               let lifecycleTerminalEmitted = false;
               try {
@@ -203,7 +216,7 @@ export async function runAgentTurnWithFallback(params: {
                   workspaceDir: params.followupRun.run.workspaceDir,
                   config: params.followupRun.run.config,
                   prompt: params.commandBody,
-                  provider,
+                  provider: effectiveCliProvider,
                   model,
                   thinkLevel: params.followupRun.run.thinkLevel,
                   timeoutMs: params.followupRun.run.timeoutMs,

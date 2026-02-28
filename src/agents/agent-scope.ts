@@ -26,6 +26,8 @@ type AgentEntry = NonNullable<NonNullable<OpenClawConfig["agents"]>["list"]>[num
 
 type ResolvedAgentConfig = {
   name?: string;
+  runner?: AgentEntry["runner"];
+  runnerBackend?: AgentEntry["runnerBackend"];
   workspace?: string;
   agentDir?: string;
   model?: AgentEntry["model"];
@@ -125,6 +127,8 @@ export function resolveAgentConfig(
   }
   return {
     name: typeof entry.name === "string" ? entry.name : undefined,
+    runner: entry.runner,
+    runnerBackend: typeof entry.runnerBackend === "string" ? entry.runnerBackend : undefined,
     workspace: typeof entry.workspace === "string" ? entry.workspace : undefined,
     agentDir: typeof entry.agentDir === "string" ? entry.agentDir : undefined,
     model:
