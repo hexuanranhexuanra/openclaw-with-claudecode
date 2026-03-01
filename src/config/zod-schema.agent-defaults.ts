@@ -15,6 +15,8 @@ import {
 
 export const AgentDefaultsSchema = z
   .object({
+    runner: z.enum(["api", "cli"]).optional(),
+    runnerBackend: z.string().optional(),
     model: AgentModelSchema.optional(),
     imageModel: AgentModelSchema.optional(),
     models: z

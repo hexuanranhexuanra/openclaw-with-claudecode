@@ -1,8 +1,7 @@
 // openclaw-with-claudecode example configuration
 //
-// This config uses ttadk + Claude Code CLI as the default engine,
-// leveraging ByteDance internal SSO auth and LLM proxy (GLM models).
-// No Anthropic subscription or API key needed.
+// This config uses Claude Code CLI as the default engine.
+// Requires a Claude Max/Pro subscription: https://claude.ai
 //
 // Place this at ~/.openclaw/config.json5
 
@@ -11,11 +10,11 @@
     defaults: {
       // Use CLI runner as the default engine (instead of API)
       runner: "cli",
-      // Use ttadk-claude backend (auto-injects SSO auth + internal proxy)
-      runnerBackend: "ttadk-claude",
+      // Use claude-cli backend (requires Claude Max/Pro subscription)
+      runnerBackend: "claude-cli",
 
-      // Model: glm-4-7 is available to all users
-      model: "ttadk-claude/glm-4-7",
+      // Model: opus or sonnet (subscription covers usage)
+      model: "claude-cli/sonnet",
 
       // Working directory for agent runs
       workspace: "~/projects",
@@ -25,7 +24,7 @@
         maxConcurrent: 2,
         maxSpawnDepth: 2,
         maxChildrenPerAgent: 5,
-        model: "ttadk-claude/glm-4-7",
+        model: "claude-cli/sonnet",
       },
     },
 
@@ -34,20 +33,18 @@
       {
         id: "main",
         default: true,
-        // Uses default runner (ttadk-claude)
-        model: "ttadk-claude/glm-4-7",
+        model: "claude-cli/sonnet",
       },
       {
-        id: "fast",
-        runner: "cli",
-        model: "ttadk-claude/glm-4-7",
+        id: "power",
+        model: "claude-cli/opus",
       },
-      // If you have Pilot access, you can also use Claude models:
+      // Optional: use ttadk backend for ByteDance internal LLM proxy (no subscription needed)
       // {
-      //   id: "claude-agent",
+      //   id: "internal",
       //   runner: "cli",
       //   runnerBackend: "ttadk-claude",
-      //   model: "ttadk-claude/opus",
+      //   model: "ttadk-claude/glm-4-7",
       // },
     ],
   },

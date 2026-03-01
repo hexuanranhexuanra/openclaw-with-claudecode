@@ -68,6 +68,11 @@ const DEFAULT_CLAUDE_BACKEND: CliBackendConfig = {
  * TTADK-Claude backend: uses ttadk to launch claude CLI with internal SSO auth,
  * routing to the ByteDance internal LLM proxy (GLM / internal models).
  * No Anthropic subscription or API key needed.
+ *
+ * ttadk CLI structure: ttadk code --tool claude --model <model> -a "<claude args>"
+ * - --model goes BEFORE -a (ttadk-level flag)
+ * - everything after -a is passed through to claude as a single string
+ * - ttadk does NOT support --session-id, --append-system-prompt at the top level
  */
 const DEFAULT_TTADK_CLAUDE_BACKEND: CliBackendConfig = {
   command: "ttadk",
@@ -78,16 +83,8 @@ const DEFAULT_TTADK_CLAUDE_BACKEND: CliBackendConfig = {
     "-a",
     "-p --output-format json --dangerously-skip-permissions",
   ],
-  resumeArgs: [
-    "code",
-    "--tool",
-    "claude",
-    "-a",
-    "-p --output-format json --dangerously-skip-permissions --resume {sessionId}",
-  ],
   output: "json",
   input: "stdin",
-  // ttadk's --model flag (before -a) selects the model at the ttadk level
   modelArg: "--model",
   modelAliases: {
     "glm-5": "glm-5-ttadk",
@@ -101,12 +98,7 @@ const DEFAULT_TTADK_CLAUDE_BACKEND: CliBackendConfig = {
     sonnet: "claude-sonnet-4-5",
     opus: "claude-opus-4-5",
   },
-  sessionArg: "--session-id",
-  sessionMode: "always",
-  sessionIdFields: ["session_id", "sessionId", "conversation_id", "conversationId"],
-  systemPromptArg: "--append-system-prompt",
-  systemPromptMode: "append",
-  systemPromptWhen: "first",
+  sessionMode: "none",
   reliability: {
     watchdog: {
       fresh: { ...CLI_FRESH_WATCHDOG_DEFAULTS },

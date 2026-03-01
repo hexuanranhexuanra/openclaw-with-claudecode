@@ -193,7 +193,23 @@ export function parseCliJson(raw: string, backend: CliBackendConfig): CliOutput 
   try {
     parsed = JSON.parse(trimmed);
   } catch {
-    return null;
+    // Stdout may contain non-JSON preamble (e.g. ttadk banner). Try to
+    // find the last JSON object on its own line and parse that instead.
+    const lines = trimmed.split(/\r?\n/);
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const line = (lines[i] ?? "").trim();
+      if (line.startsWith("{")) {
+        try {
+          parsed = JSON.parse(line);
+          break;
+        } catch {
+          continue;
+        }
+      }
+    }
+    if (!parsed) {
+      return null;
+    }
   }
   if (!isRecord(parsed)) {
     return null;

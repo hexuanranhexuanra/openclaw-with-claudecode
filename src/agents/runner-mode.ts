@@ -3,7 +3,7 @@ import type { AgentRunnerMode } from "../config/types.agent-defaults.js";
 import { resolveAgentConfig } from "./agent-scope.js";
 
 const DEFAULT_RUNNER_MODE: AgentRunnerMode = "cli";
-const DEFAULT_CLI_BACKEND = "ttadk-claude";
+const DEFAULT_CLI_BACKEND = "claude-cli";
 
 export type ResolvedRunnerMode = {
   mode: AgentRunnerMode;
@@ -43,9 +43,6 @@ export function resolveRunnerMode(params: {
 /**
  * Quick check: should this agent use CLI runner?
  */
-export function shouldUseCliRunner(params: {
-  cfg?: OpenClawConfig;
-  agentId?: string;
-}): boolean {
+export function shouldUseCliRunner(params: { cfg?: OpenClawConfig; agentId?: string }): boolean {
   return resolveRunnerMode(params).mode === "cli";
 }
